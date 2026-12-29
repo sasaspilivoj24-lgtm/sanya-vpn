@@ -1,25 +1,37 @@
 {
-  "id": "./",
+  "id": "/sanya-vpn/",
   "name": "САНЯ VPN",
   "short_name": "САНЯ VPN",
-  "start_url": "./",
-  "scope": "./",
+  "description": "Быстрое и защищённое подключение САНЯ VPN.",
+  "lang": "ru",
+  "dir": "ltr",
+  "start_url": "/sanya-vpn/",
+  "scope": "/sanya-vpn/",
   "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "portrait",
   "background_color": "#0b1120",
   "theme_color": "#0b1120",
+  "categories": ["utilities", "security"],
+  "prefer_related_applications": false,
   "icons": [
     {
-      "src": "icon.svg",
+      "src": "icon-192.png",
       "sizes": "192x192",
-      "type": "image/svg+xml",
+      "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "icon.svg",
+      "src": "icon-512.png",
       "sizes": "512x512",
-      "type": "image/svg+xml",
-      "purpose": "any maskable"
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512-maskable.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
     }
   ]
 }
-
