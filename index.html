@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#070b14" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <title>САНЯ VPN</title>
+  <style>
+    :root {
+      --bg: #070b14;
+      --card: rgba(16, 24, 42, 0.85);
+      --border: rgba(56, 189, 248, 0.22);
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-2: #22d3ee;
+      --ok: #22c55e;
+      --warn: #f59e0b;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at top, #0f1f3d 0%, var(--bg) 60%);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 20px 16px 36px;
+    }
+    .app {
+      max-width: 440px;
+      margin: 0 auto;
+    }
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 18px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 20px;
+      letter-spacing: 0.4px;
+    }
+    .badge {
+      font-size: 11px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.14);
+      border: 1px solid var(--border);
+      color: var(--accent-2);
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 18px;
+      backdrop-filter: blur(14px);
+      margin-bottom: 14px;
+    }
+    .power-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 12px 0 6px;
+    }
+    .power-btn {
+      width: 132px;
+      height: 132px;
+      border-radius: 50%;
+      border: 2px solid rgba(56, 189, 248, 0.45);
+      background: radial-gradient(circle at 30% 30%, rgba(56, 189, 248, 0.25), rgba(15, 23, 42, 0.95));
+      color: #fff;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      box-shadow: 0 0 32px rgba(56, 189, 248, 0.18);
+      transition: transform 0.15s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+    }
+    .power-btn:active { transform: scale(0.96); }
+    .power-btn.connected {
+      border-color: rgba(34, 197, 94, 0.8);
+      box-shadow: 0 0 38px rgba(34, 197, 94, 0.32);
+    }
+    .status-text {
+      margin-top: 14px;
+      font-size: 15px;
+      font-weight: 700;
+    }
+    .status-text.ok { color: var(--ok); }
+    .status-text.off { color: var(--muted); }
+    .timer {
+      margin-top: 4px;
+      font-variant-numeric: tabular-nums;
+      color: var(--accent-2);
+      font-size: 14px;
+    }
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-top: 10px;
+    }
+    .stat {
+      background: rgba(2, 6, 23, 0.55);
+      border: 1px solid rgba(148, 163, 184, 0.14);
+      border-radius: 14px;
+      padding: 10px;
+      text-align: center;
+    }
+    .stat-label { font-size: 11px; color: var(--muted); }
+    .stat-val { font-size: 14px; font-weight: 700; margin-top: 3px; }
+    .section-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      margin-bottom: 10px;
+    }
+    .server-list { display: flex; flex-direction: column; gap: 8px; }
+    .server {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 14px;
+      border-radius: 14px;
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      background: rgba(2, 6, 23, 0.45);
+      cursor: pointer;
+    }
+    .server.active {
+      border-color: var(--accent);
+      background: rgba(56, 189, 248, 0.12);
+    }
+    .server-name { font-weight: 700; font-size: 15px; }
+    .server-sub { font-size: 12px; color: var(--muted); }
+    .ping { font-size: 13px; font-weight: 700; color: var(--ok); }
+    .note {
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="header">
+      <div class="brand">
+        <span>САНЯ VPN</span>
+        <span class="badge">UI PROTOTYPE</span>
+      </div>
+      <div class="badge" id="ipBadge">IP: 185.22.14.9</div>
+    </div>
+
+    <div class="card">
+      <div class="power-wrap">
+        <button class="power-btn" id="powerBtn" onclick="toggleConnect()">
+          <span style="font-size:26px;">⏻</span>
+          <span id="btnLabel">ПОДКЛЮЧИТЬ</span>
+        </button>
+        <div class="status-text off" id="statusText">Отключено</div>
+        <div class="timer" id="timerText">00:00:00</div>
+      </div>
+
+      <div class="stats">
+        <div class="stat">
+          <div class="stat-label">Пинг</div>
+          <div class="stat-val" id="pingVal">42 ms</div>
+        </div>
+        <div class="stat">
+          <div class="stat-label">Загрузка</div>
+          <div class="stat-val" id="downVal">0.0 MB/s</div>
+        </div>
+        <div class="stat">
+          <div class="stat-label">Отдача</div>
+          <div class="stat-val" id="upVal">0.0 MB/s</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="section-title">Локации серверов</div>
+      <div class="server-list" id="serverList"></div>
+    </div>
+
+    <div class="card">
+      <div class="note">
+        <strong>Важно:</strong> это локальный интерфейс и демо-симулятор (без реального туннелирования трафика). Для настоящего VPN-клиента на Android в APK нужно подключить нативный движок (например, WireGuard / sing-box / Xray через Android <code>VpnService</code>).
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const servers = [
+      { id: 'nl', name: 'Нидерланды', city: 'Amsterdam-01', ip: '91.198.44.12', ping: 38 },
+      { id: 'us', name: 'США', city: 'New York-02', ip: '104.21.88.19', ping: 94 },
+      { id: 'ru', name: 'Россия', city: 'Moscow-01', ip: '95.163.214.7', ping: 24 }
+    ];
+
+    let selectedId = 'nl';
+    let connected = false;
+    let seconds = 0;
+    let intervalId = null;
+
+    function renderServers() {
+      const container = document.getElementById('serverList');
+      container.innerHTML = '';
+      servers.forEach((s) => {
+        const div = document.createElement('div');
+        div.className = 'server' + (s.id === selectedId ? ' active' : '');
+        div.onclick = () => {
+          selectedId = s.id;
+          renderServers();
+          updateStats();
+        };
+        div.innerHTML = `
+          <div>
+            <div class="server-name">${s.name}</div>
+            <div class="server-sub">${s.city}</div>
+          </div>
+          <div class="ping">${s.ping} ms</div>
+        `;
+        container.appendChild(div);
+      });
+    }
+
+    function formatTime(total) {
+      const h = String(Math.floor(total / 3600)).padStart(2, '0');
+      const m = String(Math.floor((total % 3600) / 60)).padStart(2, '0');
+      const s = String(total % 60).padStart(2, '0');
+      return `${h}:${m}:${s}`;
+    }
+
+    function updateStats() {
+      const srv = servers.find((s) => s.id === selectedId) || servers[0];
+      document.getElementById('pingVal').textContent = `${srv.ping} ms`;
+      document.getElementById('ipBadge').textContent = connected ? `IP: ${srv.ip}` : 'IP: 185.22.14.9';
+      if (connected) {
+        const down = (12 + Math.random() * 28).toFixed(1);
+        const up = (4 + Math.random() * 11).toFixed(1);
+        document.getElementById('downVal').textContent = `${down} MB/s`;
+        document.getElementById('upVal').textContent = `${up} MB/s`;
+      } else {
+        document.getElementById('downVal').textContent = '0.0 MB/s';
+        document.getElementById('upVal').textContent = '0.0 MB/s';
+      }
+    }
+
+    function toggleConnect() {
+      connected = !connected;
+      const btn = document.getElementById('powerBtn');
+      const label = document.getElementById('btnLabel');
+      const status = document.getElementById('statusText');
+
+      if (connected) {
+        btn.classList.add('connected');
+        label.textContent = 'ОТКЛЮЧИТЬ';
+        status.textContent = 'Подключено';
+        status.className = 'status-text ok';
+        seconds = 0;
+        intervalId = setInterval(() => {
+          seconds += 1;
+          document.getElementById('timerText').textContent = formatTime(seconds);
+          updateStats();
+        }, 1000);
+        updateStats();
+      } else {
+        btn.classList.remove('connected');
+        label.textContent = 'ПОДКЛЮЧИТЬ';
+        status.textContent = 'Отключено';
+        status.className = 'status-text off';
+        clearInterval(intervalId);
+        intervalId = null;
+        document.getElementById('timerText').textContent = '00:00:00';
+        updateStats();
+      }
+    }
+
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+
+    renderServers();
+    updateStats();
+  </script>
+</body>
+</html>
